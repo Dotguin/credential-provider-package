@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "repository": "https://github.com/kubernetes/cloud-provider-aws.git",
+    "tag": "v1.37.0",
+    "tag_object": "ba4599e80d2badf7e8d1f76b3b8608085ee72e8a",
+    "commit": "f01a0ef3c40d6e108e6b4384352c83f37b9502e0",
+    "source_date_epoch": 1788203416
+  },
+  "package": {
+    "revision": 1,
+    "maintainer": "Team Dotguin <contact@dotguin.com>"
+  },
+  "toolchain": {
+    "go_version": "go1.26.11",
+    "image": "docker.io/library/golang:1.26.11-bookworm@sha256:ea47ee45f1284d60f9cc09cb2c3bb4f508c256b640bd8bb30342ff13d1adcb52"
+  },
+  "builders": {
+    "deb": "docker.io/library/ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
+    "rpm": "docker.io/rockylinux/rockylinux:8@sha256:e8a49c5403b687db05d4d67333fa45808fbe74f36e683cec7abb1f7d0f2338c6"
+  },
+  "targets": {
+    "ubuntu-22.04": "docker.io/library/ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
+    "ubuntu-24.04": "docker.io/library/ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+    "ubuntu-26.04": "docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+    "rocky-8": "docker.io/rockylinux/rockylinux:8@sha256:e8a49c5403b687db05d4d67333fa45808fbe74f36e683cec7abb1f7d0f2338c6",
+    "rocky-9": "docker.io/rockylinux/rockylinux:9@sha256:bb5755f96bec05ff26165e779ec843d7167544be9e50770508f307019a6d05c4",
+    "rocky-10": "docker.io/rockylinux/rockylinux:10@sha256:d24beedc58f79b9e0e9289fedaa4fcbcbe692b1438883a86f177fd7c51053ca8"
+  },
+  "sbom": {
+    "version": "1.57.2",
+    "archives": {
+      "amd64": "sha256:ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b",
+      "arm64": "sha256:8efe605309c98798e1ee0cffdcf8c05ca26819b4cd44c0b03650f1e963e9bdb6"
+    }
+  }
+}

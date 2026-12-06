@@ -1,0 +1,9 @@
+Credential Provider Package
+Dotguin
+
+This repository packages the Kubernetes AWS ECR Credential Provider from
+https://github.com/kubernetes/cloud-provider-aws.
+
+The packages preserve the pinned upstream project's LICENSE, NOTICE, and
+THIRD-PARTY-LICENSES. BUNDLED-LICENSES contains license and notice texts
+from the linked Go modules and the Go runtime and standard library.

@@ -3,7 +3,7 @@
 | 항목 | 값 |
 | --- | --- |
 | 문서 버전 | 0.1 |
-| 상태 | 후속 구현을 위한 설계 기준. 구현 및 실행 검증 전 |
+| 상태 | 패키징 설계 기준. 실제 결과는 [호환성 표](compatibility.md)에 기록 |
 | 기준일 | 2026-12-06, Asia/Seoul |
 | 프로젝트 | `Dotguin/credential-provider-package` |
 | 방식 | Spec-Driven Development: 요구사항 → 설계 → 작업 → 수용 증거 |
@@ -12,7 +12,7 @@
 
 공식 `kubernetes/cloud-provider-aws`의 ECR Credential Provider 소스를 고정된 입력으로 빌드하고, 노드에서 설치·업그레이드·삭제할 수 있는 RPM·DEB를 GitHub Releases로 제공한다. 패키징 저장소는 upstream 구현을 복사하여 별도 제품으로 개발하지 않고, 소스 선택·빌드·패키징·검증·배포를 관리한다.
 
-이번 문서 커밋의 범위는 설계와 구현 계획이다. 후속 구현에 필요한 명령, 파일명, workflow는 명세이며 아직 존재하는 기능이 아니다. GitHub Release 및 AWS 리소스는 이번 단계에서 생성하지 않는다.
+이 문서는 소스 고정, 설치 경로, 패키지 형식, 검증 및 릴리스 계약을 정의한다. 공개 릴리스는 별도 태그 게시 절차를 거친다.
 
 공식 사전 빌드 바이너리의 현재 배포 상태는 프로젝트의 전제 조건으로 삼지 않는다. 이 프로젝트의 목적은 **명시적인 출처와 설치 계약을 갖춘 RPM·DEB 배포**이며, upstream 바이너리 공급 상황이 바뀌어도 유지된다.
 
@@ -123,7 +123,7 @@ RPM은 공통 디렉터리에 `%dir`을 사용하고 개별 파일을 명시한�
 
 ### 4.3 kubelet 연동 예제
 
-다음은 설치되는 `.example`의 기본 내용이다. 별도의 실행 파일이나 설정 파일을 이번 문서 커밋에서 생성하는 것은 아니다.
+다음은 패키지의 `.example` 파일 내용이다.
 
 ```yaml
 apiVersion: kubelet.config.k8s.io/v1
@@ -180,7 +180,7 @@ T01에서 tag의 peeled commit, 요구 toolchain, 라이선스 파일, 두 아�
 
 ### 5.3 lock 계약
 
-후속 구현에서 `upstream.lock.json`을 단일 입력으로 만든다. 임의 shell을 실행할 수 있는 `source versions.env`보다 검증 가능한 JSON parser를 사용한다.
+`upstream.lock.json`을 단일 빌드 입력으로 사용한다. 임의 shell을 실행할 수 있는 `source versions.env`보다 검증 가능한 JSON parser를 사용한다.
 
 필수 값은 upstream repository/tag/commit, package revision, 정확한 Go patch version, Go image tag+digest, RPM·DEB builder image tag+digest, SBOM 도구 version+검증 digest, `source_date_epoch`이다. OS 검증 image도 실행 시 해석된 digest를 결과에 남긴다.
 
@@ -199,7 +199,7 @@ resolver는 공식 저장소의 tag를 가져와 `^{commit}`으로 해석한 값
 
 `Architecture: all`, `BuildArch: noarch`는 사용하지 않는다. `CGO_ENABLED=0`, `GOOS=linux`로 빌드하고 ELF의 `INTERP` 및 `NEEDED` 유무를 검사한다. 정적 링크라는 이유만으로 모든 Linux kernel·CPU·배포판에서 동작한다고 주장하지 않는다. 선택한 Go toolchain의 최소 조건과 대상 OS의 조건을 함께 기록한다. [G2]
 
-정확한 compile 명령은 T02에서 구현하되 기본 계약은 다음과 같다.
+두 아키텍처의 기본 compile 계약은 다음과 같다.
 
 ```text
 CGO_ENABLED=0 GOOS=linux GOARCH=<amd64|arm64> GOTOOLCHAIN=local
@@ -254,7 +254,7 @@ Upstream 고지 3개는 원문 그대로 보존한다. 여기에 실제 포함 G
 | 수동 빌드 | `workflow_dispatch` | 선택 ref의 lock으로 동일 빌드·검증, Actions artifact만 생성 |
 | `upstream-check.yml` | P2 구현 시 schedule/manual | 공식 안정 릴리스 감지 및 lock 변경 제안. 자동 package release 없음 |
 
-Docs-only 변경은 문서 링크·명세 검사만 수행하도록 path 분기를 둔다. 릴리스 태그는 docs-only라도 전체 release gate를 우회하지 않는다. GitHub Actions 파일이 아직 없는 이번 문서 단계에서는 위 workflow가 동작한다고 표시하지 않는다.
+Docs-only 변경은 문서 링크·명세 검사만 수행하도록 path 분기를 둔다. 릴리스 태그는 docs-only라도 전체 release gate를 우회하지 않는다. 실제 Actions 및 공개 릴리스의 검증 상태는 [호환성 표](compatibility.md)와 workflow 실행 기록에서 확인한다.
 
 PR 빌드는 `contents: read`와 secrets 없는 환경에서 수행한다. 변경된 코드를 실행하는 `pull_request_target` 패턴은 사용하지 않는다. Actions 참조는 구현 시 검증한 commit SHA로 고정한다. Build job은 publish 권한을 받지 않는다.
 

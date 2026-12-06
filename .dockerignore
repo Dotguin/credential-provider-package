@@ -1,0 +1,9 @@
+**
+!scripts/
+!scripts/build-in-container.sh
+!scripts/bundled-licenses.sh
+!scripts/smoke.sh
+!scripts/package-in-container.sh
+!packaging/
+!packaging/**
+!scripts/test-in-container.sh

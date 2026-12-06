@@ -8,7 +8,7 @@
     "source_date_epoch": 1788203416
   },
   "package": {
-    "revision": 1,
+    "revision": 2,
     "maintainer": "Team Dotguin <contact@dotguin.com>"
   },
   "toolchain": {

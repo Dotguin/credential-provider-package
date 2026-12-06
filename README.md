@@ -1,6 +1,6 @@
 # Credential Provider Package
 
-공식 `kubernetes/cloud-provider-aws` 소스에서 AWS ECR Credential Provider를 빌드해 Linux AMD64·ARM64용 RPM과 DEB로 만드는 **Dotguin의 비공식 패키징 프로젝트**입니다. 첫 빌드의 upstream은 `v1.37.0`이며 패키지 revision은 `1`입니다. 소스 커밋, Go 버전, 빌더 및 시험 이미지 digest는 [lock 파일](upstream.lock.json)에 고정합니다.
+공식 `kubernetes/cloud-provider-aws` 소스에서 AWS ECR Credential Provider를 빌드해 Linux AMD64·ARM64용 RPM과 DEB로 만드는 **Dotguin의 비공식 패키징 프로젝트**입니다. 현재 패키지 후보 버전은 `v1.37.0-2`입니다. 소스 커밋, Go 버전, 빌더 및 시험 이미지 digest는 [lock 파일](upstream.lock.json)에 고정합니다.
 
 ## 설치
 
@@ -8,13 +8,13 @@
 
 ```bash
 # Ubuntu AMD64
-sudo apt install ./ecr-credential-provider_1.37.0-1_amd64.deb
+sudo apt install ./ecr-credential-provider_1.37.0-2_amd64.deb
 
 # Rocky Linux x86_64
-sudo dnf install ./ecr-credential-provider-1.37.0-1.x86_64.rpm
+sudo dnf install ./ecr-credential-provider-1.37.0-2.x86_64.rpm
 ```
 
-ARM64에서 DEB 파일명은 `ecr-credential-provider_1.37.0-1_arm64.deb`, RPM 파일명은 `ecr-credential-provider-1.37.0-1.aarch64.rpm`입니다.
+ARM64에서 DEB 파일명은 `ecr-credential-provider_1.37.0-2_arm64.deb`, RPM 파일명은 `ecr-credential-provider-1.37.0-2.aarch64.rpm`입니다.
 
 | 경로 | 역할 |
 | --- | --- |
@@ -36,12 +36,8 @@ Linux에서 Git, Python 3.11 이상, Docker daemon과 Buildx를 사용합니다.
 
 `build.sh --arch all`은 두 아키텍처의 정적 ELF 바이너리를 만듭니다. `--arch arm64`로 빌드한 결과만 만들 수도 있습니다. 패키저는 입력 manifest의 architecture와 binary·license hash를 재검증합니다. 다른 아키텍처의 packager 실행에는 해당 native 호스트 또는 별도로 설정한 emulation이 필요합니다. 릴리스 수용 테스트는 native 실행 결과를 요구합니다.
 
-## 설계와 검증
+## 개발과 운영
 
-| 문서 | 내용 |
-| --- | --- |
-| [SDD](docs/SDD.md) | 요구사항, 설치·패키지·릴리스 설계 |
-| [구현 계획](docs/IMPLEMENTATION_PLAN.md) | 작업 순서, 명령 인터페이스와 산출물 |
-| [수용 테스트](docs/ACCEPTANCE.md) | 수용 조건, 증거 수준, 릴리스 차단 조건 |
-| [릴리스 운영](docs/release-runbook.md) | CI, self-hosted runner, 태그 릴리스 및 재시도 |
-| [근거 자료](docs/REFERENCES.md) | upstream 소스와 공식 문서 |
+- [호환성 및 테스트](docs/compatibility.md)에서 검증 대상, 로컬 테스트 명령, kubelet/ECR 연동 확인 절차를 확인합니다.
+- [릴리스 운영](docs/release-runbook.md)에서 빌드 입력 갱신, self-hosted runner 설정, 릴리스 검증 및 재시도 절차를 확인합니다.
+- [보안 문제 보고](SECURITY.md)에서 패키징과 upstream의 보안 신고 경로를 확인합니다.

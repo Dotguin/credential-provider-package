@@ -1,6 +1,6 @@
 # Credential Provider Package
 
-공식 `kubernetes/cloud-provider-aws` 소스에서 AWS ECR Credential Provider를 빌드해 Linux AMD64·ARM64용 RPM과 DEB로 만드는 **Dotguin의 비공식 패키징 프로젝트**입니다. 현재 패키지 후보 버전은 `v1.37.0-2`입니다. 소스 커밋, Go 버전, 빌더 및 시험 이미지 digest는 [lock 파일](upstream.lock.json)에 고정합니다.
+AWS ECR Credential Provider를 Linux AMD64·ARM64용 RPM과 DEB로 패키징합니다. 현재 패키지 후보 버전은 `v1.37.0-2`입니다. 소스 커밋, Go 버전, 빌더 및 시험 이미지 digest는 [lock 파일](upstream.lock.json)에 고정합니다.
 
 ## 설치
 
@@ -40,4 +40,7 @@ Linux에서 Git, Python 3.11 이상, Docker daemon과 Buildx를 사용합니다.
 
 - [호환성 및 테스트](docs/compatibility.md)에서 검증 대상, 로컬 테스트 명령, kubelet/ECR 연동 확인 절차를 확인합니다.
 - [릴리스 운영](docs/release-runbook.md)에서 빌드 입력 갱신, self-hosted runner 설정, 릴리스 검증 및 재시도 절차를 확인합니다.
-- [보안 문제 보고](SECURITY.md)에서 패키징과 upstream의 보안 신고 경로를 확인합니다.
+
+## Disclaimer
+
+Dotguin이 유지보수하는 비공식 배포판입니다. `kubernetes/cloud-provider-aws`의 upstream 소스를 그대로 빌드해 패키지로 제공합니다.

@@ -14,7 +14,7 @@ if [[ $ALLOW_DOCS_ONLY == true && -n $BEFORE_SHA ]] && git cat-file -e "$BEFORE_
     docs_only=true
     while IFS= read -r -d '' path; do
         case $path in
-            docs/*.md|README.md|SECURITY.md) ;;
+            docs/*.md|README.md) ;;
             *) docs_only=false; break ;;
         esac
     done < "$RUNNER_TEMP/credential-provider-changes"

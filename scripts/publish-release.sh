@@ -15,6 +15,18 @@ commit=$(git rev-parse "$GITHUB_SHA^{commit}")
 mapfile -t files < <(find "$assets" -mindepth 1 -maxdepth 1 -type f -print | sort)
 [[ ${#files[@]} == 9 && $(find "$assets" -mindepth 1 -maxdepth 1 | wc -l) == 9 ]]
 
+verify_remote_tag() {
+    local name="refs/tags/$tag" remote_commit
+    remote_commit=$(git ls-remote --exit-code origin "$name" "$name^{}" |
+        awk -v ref="$name" '$2 == ref { tag = $1 } $2 == ref "^{}" { peeled = $1 }
+            END { print (peeled ? peeled : tag) }')
+    if [[ $remote_commit != "$commit" ]]; then
+        echo "Publisher tag has changed since the workflow started: $tag" >&2
+        exit 1
+    fi
+}
+
+verify_remote_tag
 work=$(mktemp -d)
 trap 'rm -r -- "$work"' EXIT
 releases() {
@@ -73,6 +85,7 @@ verify_download() {
 }
 
 verify_download "$work/draft"
+verify_remote_tag
 gh release edit "$tag" --repo "$repo" --draft=false --latest=false
 verify_download "$work/public"
 

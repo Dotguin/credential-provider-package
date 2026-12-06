@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+ARG TARGET_IMAGE=scratch
+FROM ${TARGET_IMAGE} AS dependencies
+WORKDIR /test
+ARG FORMAT
+RUN case "$FORMAT" in \
+      deb) apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/* ;; \
+      rpm) dnf install -y --setopt=install_weak_deps=False ca-certificates && dnf clean all ;; \
+      *) exit 1 ;; \
+    esac
+
+FROM dependencies AS verify
+ARG EXPECTED_MACHINE
+ARG EXPECTED_VERSION
+ARG EXPECTED_UPGRADE
+ARG BINARY_SHA256
+COPY scripts/test-in-container.sh scripts/smoke.sh /test/
+COPY --from=packages . /packages/
+RUN --network=none bash test-in-container.sh "$FORMAT" "$EXPECTED_MACHINE" "$EXPECTED_VERSION" "$EXPECTED_UPGRADE" "$BINARY_SHA256"
+
+FROM scratch AS artifacts
+COPY --from=verify /results/ /
+USER 65534:65534

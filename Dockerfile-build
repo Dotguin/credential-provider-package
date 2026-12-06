@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+ARG GO_IMAGE=scratch
+FROM ${GO_IMAGE} AS build
+WORKDIR /src
+ENV GOTOOLCHAIN=local CGO_ENABLED=0 GOWORK=off
+COPY --from=upstream go.mod go.sum ./
+RUN cp go.mod /tmp/go.mod && cp go.sum /tmp/go.sum \
+    && go mod download && go mod verify \
+    && cmp go.mod /tmp/go.mod && cmp go.sum /tmp/go.sum
+
+COPY --from=upstream . .
+COPY scripts/build-in-container.sh scripts/bundled-licenses.sh scripts/smoke.sh /scripts/
+ARG GO_VERSION
+ARG PROVIDER_ARCH
+ARG UPSTREAM_TAG
+RUN --network=none bash /scripts/build-in-container.sh "$GO_VERSION" "$PROVIDER_ARCH" "$UPSTREAM_TAG"
+
+FROM scratch AS artifacts
+COPY --from=build /artifacts/ /
+USER 65534:65534

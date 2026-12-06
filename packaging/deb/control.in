@@ -1,0 +1,10 @@
+Package: ecr-credential-provider
+Version: @VERSION@-@REVISION@
+Architecture: @ARCH@
+Maintainer: @MAINTAINER@
+Section: admin
+Priority: optional
+Depends: ca-certificates
+Homepage: https://github.com/Dotguin/credential-provider-package
+Description: AWS ECR credential provider for Kubernetes kubelet
+ Executable credential provider for authenticating image pulls from Amazon ECR.

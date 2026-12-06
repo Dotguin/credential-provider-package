@@ -1,0 +1,114 @@
+name: Build and verify packages
+on:
+  workflow_call:
+    inputs:
+      allow-docs-only:
+        type: boolean
+        default: false
+    outputs:
+      release-artifact-id:
+        value: ${{ jobs.assemble.outputs.artifact-id }}
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      docs-only: ${{ steps.scope.outputs.docs-only }}
+      trusted: ${{ steps.scope.outputs.trusted }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate lock and checks
+        run: |
+          python3 scripts/validate-inputs.py
+          python3 -m unittest discover -s tests
+          for script in ./*.sh scripts/*.sh; do bash -n "$script"; done
+      - name: Verify repository paths and build scope
+        id: scope
+        env:
+          ALLOW_DOCS_ONLY: ${{ inputs.allow-docs-only }}
+          BEFORE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash scripts/pipeline-scope.sh
+  native:
+    needs: validate
+    if: needs.validate.outputs.docs-only != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            hosted: ubuntu-24.04
+            runner: x64
+            enable: ${{ vars.CREDENTIAL_PROVIDER_SELF_HOSTED_AMD64 }}
+          - arch: arm64
+            hosted: ubuntu-24.04-arm
+            runner: ARM64
+            enable: ${{ vars.CREDENTIAL_PROVIDER_SELF_HOSTED_ARM64 }}
+    name: Native ${{ matrix.arch }}
+    runs-on: ${{ fromJSON(needs.validate.outputs.trusted == 'true' && matrix.enable == 'true' && format('{{"group":"credential-provider-trusted","labels":["self-hosted","linux","{0}","credential-provider-package"]}}', matrix.runner) || format('["{0}"]', matrix.hosted)) }}
+    timeout-minutes: 55
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build, package and generate SPDX
+        run: bash scripts/build-candidate.sh "$ARCH" output
+      - name: Verify all supported operating systems
+        run: |
+          failed=0
+          for target in ubuntu-22.04 ubuntu-24.04 ubuntu-26.04 rocky-8 rocky-9 rocky-10; do
+            ./scripts/test-package.sh --arch "$ARCH" --target "$target" \
+              --input output/packages --fixtures output/fixtures --output output/reports || failed=1
+          done
+          exit "$failed"
+      - name: Upload native evidence
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.arch }}-attempt-${{ github.run_attempt }}
+          path: |
+            output/build
+            output/packages
+            output/reports
+            output/sbom
+          if-no-files-found: warn
+          retention-days: 14
+  assemble:
+    needs: [validate, native]
+    if: needs.validate.outputs.docs-only != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Download native evidence from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*-attempt-*
+          path: artifacts
+      - name: Assemble and verify exact release assets
+        run: |
+          for arch in amd64 arm64; do
+            latest=$(find artifacts -mindepth 1 -maxdepth 1 -type d -name "native-$arch-attempt-*" | sort -V | tail -1)
+            test -n "$latest"
+            mv "$latest" "artifacts/$arch"
+          done
+          python3 scripts/assemble-release.py --amd64 artifacts/amd64 --arm64 artifacts/arm64 --commit "$(git rev-parse HEAD)"
+          (cd output/release && sha256sum --check --strict SHA256SUMS)
+      - name: Upload release candidate
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-candidate-attempt-${{ github.run_attempt }}
+          path: output/release
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+ARG BUILDER_IMAGE=scratch
+FROM ${BUILDER_IMAGE} AS package
+WORKDIR /work
+RUN command -v dpkg-deb
+COPY packaging /packaging
+COPY scripts/package-in-container.sh /scripts/
+COPY --from=payload . /input/
+ARG PACKAGE_VERSION
+ARG PACKAGE_REVISION
+ARG DEB_ARCH
+ARG PACKAGE_MAINTAINER
+ARG SOURCE_DATE_EPOCH
+RUN --network=none bash /scripts/package-in-container.sh deb "$PACKAGE_VERSION" "$PACKAGE_REVISION" "$DEB_ARCH"
+
+FROM scratch AS artifacts
+COPY --from=package /artifacts/ /
+USER 65534:65534
